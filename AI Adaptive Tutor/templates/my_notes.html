@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>📚 My AI Summarized Notes</h2>
+
+{% for note in notes %}
+    <div style="background:#1e1e2f; padding:20px; margin:20px 0; border-radius:10px;">
+        <h3>{{ note.title }}</h3>
+        <p><small>Uploaded on: {{ note.uploaded_at }}</small></p>
+
+        <hr>
+
+        <h4>📌 AI Summary</h4>
+        <div style="white-space: pre-line;">
+            {{ note.summary }}
+        </div>
+    </div>
+{% empty %}
+    <p>No notes uploaded yet.</p>
+{% endfor %}
+
+{% endblock %}

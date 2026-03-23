@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="hero">
+    <div class="container text-center">
+
+        <h2 class="mb-3">
+            Welcome, {{ request.user.full_name|default:request.user.username }}
+        </h2>
+
+        <p class="hero-sub">
+            Manage your learning, upload notes, track performance, and test your knowledge.
+        </p>
+
+        <div class="row g-4 mt-5 justify-content-center">
+
+            <!-- Upload Notes -->
+            <div class="col-md-3">
+                <div class="feature-box text-center">
+                    <h5>Upload Notes</h5>
+                    <a href="{% url 'upload_note' %}" class="btn btn-glow mt-3 w-100">
+                        Upload PDF
+                    </a>
+                </div>
+            </div>
+
+            <!-- View Summaries -->
+            <div class="col-md-3">
+                <div class="feature-box text-center">
+                    <h5>View Summaries</h5>
+                    <a href="{% url 'my_notes' %}" class="btn btn-glow mt-3 w-100">
+                        Open
+                    </a>
+                </div>
+            </div>
+
+            <!-- Take Quiz -->
+            <div class="col-md-3">
+                <div class="feature-box text-center">
+                    <h5>Take Quiz</h5>
+                    <a href="{% url 'take_quiz' %}" class="btn btn-glow mt-3 w-100">
+                        Start Quiz
+                    </a>
+                </div>
+            </div>
+
+            <!-- Performance Report -->
+            <div class="col-md-3">
+                <div class="feature-box text-center">
+                    <h5>Performance Report</h5>
+                    <a href="#" class="btn btn-glow mt-3 w-100">
+                        View
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
