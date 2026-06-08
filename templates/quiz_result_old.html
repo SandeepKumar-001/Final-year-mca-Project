@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="hero">
+    <div class="container" style="max-width: 800px;">
+        <div class="feature-box p-5">
+
+            <h3 class="text-center mb-4">Quiz Result</h3>
+
+            <div class="text-center mb-4">
+                <h5 class="fw-bold">
+                    Score: {{ attempt.score }} / {{ attempt.total_questions }}
+                </h5>
+            </div>
+
+            {% for q in questions %}
+                <div class="mb-4 p-3 rounded bg-dark bg-opacity-50">
+
+                    <p class="fw-bold">{{ q.question }}</p>
+
+                    <p>
+                        <strong>Your Answer:</strong> {{ q.selected_option }}
+                    </p>
+
+                    <p>
+                        <strong>Correct Answer:</strong> {{ q.correct_option }}
+                    </p>
+
+                    {% if q.selected_option == q.correct_option %}
+                        <p class="fw-bold text-success">✔ Correct</p>
+                    {% else %}
+                        <p class="fw-bold text-danger">✘ Wrong</p>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

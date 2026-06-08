@@ -1,0 +1,654 @@
+{% extends 'base.html' %}
+{% load custom_icons %}
+
+{% block content %}
+<div class="delete-account-container">
+    <div class="delete-header">
+        <div class="delete-title">
+            <span class="title-icon warning-icon">{% icon 'warning' %}</span>
+            <h1>Delete Account</h1>
+        </div>
+        <div class="delete-subtitle">
+            <p>Permanently delete your account and all associated data</p>
+        </div>
+    </div>
+
+    <div class="delete-content">
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="warning-section">
+            <div class="warning-header">
+                <span class="warning-icon">{% icon 'warning' %}</span>
+                <h2>⚠️ Important Warning</h2>
+            </div>
+            
+            <div class="warning-content">
+                <p>This action <strong>cannot be undone</strong>. Once you delete your account, all of the following data will be permanently removed:</p>
+                
+                <div class="data-list">
+                    <div class="data-item">
+                        <span class="item-icon">{% icon 'document' %}</span>
+                        <div class="item-content">
+                            <h4>All Notes & Documents</h4>
+                            <p>Every uploaded PDF, extracted text, and AI-generated summaries</p>
+                        </div>
+                    </div>
+                    
+                    <div class="data-item">
+                        <span class="item-icon">{% icon 'quiz' %}</span>
+                        <div class="item-content">
+                            <h4>Quiz History & Progress</h4>
+                            <p>All quiz attempts, scores, and learning analytics</p>
+                        </div>
+                    </div>
+                    
+                    <div class="data-item">
+                        <span class="item-icon">{% icon 'settings' %}</span>
+                        <div class="item-content">
+                            <h4>Personal Settings</h4>
+                            <p>User preferences, TTS settings, and custom configurations</p>
+                        </div>
+                    </div>
+                    
+                    <div class="data-item">
+                        <span class="item-icon">{% icon 'user' %}</span>
+                        <div class="item-content">
+                            <h4>Account Information</h4>
+                            <p>Profile data, login history, and account metadata</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="consequence-box">
+                    <div class="consequence-header">
+                        <span class="consequence-icon">{% icon 'alert' %}</span>
+                        <h3>Consequences</h3>
+                    </div>
+                    <ul class="consequence-list">
+                        <li>Immediate and permanent loss of access to your account</li>
+                        <li>All learning progress and achievements will be erased</li>
+                        <li>Any shared or exported data will remain inaccessible</li>
+                        <li>Account username and email cannot be reused</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="confirmation-section">
+            <div class="confirmation-header">
+                <span class="confirmation-icon">{% icon 'shield' %}</span>
+                <h2>Confirmation Required</h2>
+            </div>
+            
+            <form method="POST" class="delete-form">
+                {% csrf_token %}
+                
+                <div class="confirmation-steps">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Understand the consequences</h4>
+                            <p>Read and acknowledge that you understand what will be deleted</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>Download your data</h4>
+                            <p>Consider exporting any important information before deletion</p>
+                            <div class="download-options">
+                                <a href="{% url 'my_notes' %}" class="download-btn">
+                                    <span class="btn-icon">{% icon 'download' %}</span>
+                                    Download My Notes
+                                </a>
+                                <a href="{% url 'performance_report' %}" class="download-btn">
+                                    <span class="btn-icon">{% icon 'download' %}</span>
+                                    Download Performance Report
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>Type confirmation</h4>
+                            <p>Type <strong>"DELETE"</strong> in the field below to confirm account deletion</p>
+                            <div class="confirmation-input-group">
+                                <input type="text" 
+                                       name="confirmation" 
+                                       class="confirmation-input" 
+                                       placeholder="Type DELETE here"
+                                       required
+                                       autocomplete="off">
+                                <div class="input-requirements">
+                                    <span class="requirement-text">Must be exactly "DELETE" (case-sensitive)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-danger">
+                        <span class="btn-icon">{% icon 'trash' %}</span>
+                        Delete My Account
+                    </button>
+                    <a href="{% url 'user_profile' %}" class="btn btn-secondary">
+                        <span class="btn-icon">{% icon 'arrow-left' %}</span>
+                        Cancel, Keep My Account
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.delete-account-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    min-height: 100vh;
+}
+
+.delete-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.delete-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.title-icon {
+    font-size: 2.5rem;
+    color: #6366f1;
+}
+
+.warning-icon {
+    color: #ef4444;
+    animation: warningPulse 2s ease-in-out infinite;
+}
+
+@keyframes warningPulse {
+    0%, 100% { 
+        transform: scale(1);
+        opacity: 0.8;
+    }
+    50% { 
+        transform: scale(1.1);
+        opacity: 1;
+    }
+}
+
+.delete-title h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+}
+
+.delete-subtitle p {
+    font-size: 1.1rem;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.delete-content {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 40px;
+    backdrop-filter: blur(10px);
+}
+
+.messages-container {
+    margin-bottom: 30px;
+}
+
+.alert {
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: none;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.alert-error {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.btn-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.btn-close:hover {
+    opacity: 1;
+}
+
+.warning-section {
+    margin-bottom: 40px;
+}
+
+.warning-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid rgba(239, 68, 68, 0.2);
+}
+
+.warning-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ef4444;
+    margin: 0;
+}
+
+.warning-content {
+    margin-bottom: 30px;
+}
+
+.warning-content p {
+    font-size: 1.1rem;
+    color: #e2e8f0;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.warning-content strong {
+    color: #ef4444;
+    font-weight: 700;
+}
+
+.data-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.data-item {
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    background: rgba(239, 68, 68, 0.05);
+    border: 1px solid rgba(239, 68, 68, 0.1);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.data-item:hover {
+    background: rgba(239, 68, 68, 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2);
+}
+
+.item-icon {
+    font-size: 2rem;
+    color: #ef4444;
+    flex-shrink: 0;
+}
+
+.item-content {
+    flex: 1;
+}
+
+.item-content h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #ef4444;
+    margin: 0 0 8px 0;
+}
+
+.item-content p {
+    font-size: 0.9rem;
+    color: #fca5a5;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.consequence-box {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.15);
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.consequence-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.consequence-icon {
+    font-size: 1.5rem;
+    color: #ef4444;
+}
+
+.consequence-header h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #ef4444;
+    margin: 0;
+}
+
+.consequence-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.consequence-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+    color: #fca5a5;
+    line-height: 1.5;
+}
+
+.consequence-list li::before {
+    content: '•';
+    color: #ef4444;
+    font-weight: 700;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.confirmation-section {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 30px;
+}
+
+.confirmation-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.confirmation-icon {
+    font-size: 1.5rem;
+    color: #6366f1;
+}
+
+.confirmation-header h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+}
+
+.confirmation-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.step-item {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.step-content h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0 0 8px 0;
+}
+
+.step-content p {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.download-options {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.download-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: rgba(99, 102, 241, 0.1);
+    color: #6366f1;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.download-btn:hover {
+    background: rgba(99, 102, 241, 0.2);
+    border-color: rgba(99, 102, 241, 0.4);
+    transform: translateY(-1px);
+}
+
+.confirmation-input-group {
+    margin-top: 15px;
+}
+
+.confirmation-input {
+    width: 100%;
+    padding: 15px 20px;
+    border: 2px solid rgba(239, 68, 68, 0.2);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.confirmation-input:focus {
+    outline: none;
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+.confirmation-input::placeholder {
+    color: #64748b;
+    font-style: italic;
+}
+
+.input-requirements {
+    margin-top: 8px;
+}
+
+.requirement-text {
+    font-size: 0.85rem;
+    color: #fca5a5;
+    font-style: italic;
+}
+
+.delete-form {
+    width: 100%;
+}
+
+.form-actions {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    padding-top: 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(99, 102, 241, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.1);
+}
+
+.btn-icon {
+    font-size: 1.1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .delete-account-container {
+        padding: 20px 15px;
+    }
+    
+    .delete-content {
+        padding: 25px;
+    }
+    
+    .data-list {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .step-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+    
+    .download-options {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .btn {
+        justify-content: center;
+        padding: 12px 24px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .delete-title h1 {
+        font-size: 2rem;
+    }
+    
+    .warning-header h2 {
+        font-size: 1.3rem;
+    }
+    
+    .confirmation-header h2 {
+        font-size: 1.1rem;
+    }
+    
+    .step-number {
+        width: 35px;
+        height: 35px;
+        font-size: 1rem;
+    }
+    
+    .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+    }
+}
+</style>
+{% endblock %}

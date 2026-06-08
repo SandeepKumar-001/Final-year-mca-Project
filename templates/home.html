@@ -1,0 +1,2278 @@
+{% extends 'base.html' %}
+{% load custom_icons %}
+
+{% block content %}
+
+{% if user.is_authenticated %}
+    <!-- Personalized Learning Hub for Authenticated Users -->
+    <div class="learning-hub">
+        <div class="hub-container">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="welcome-content">
+                    <div class="welcome-greeting">
+                        <div class="greeting-time">
+                            <span class="time-icon">{% icon 'time' %}</span>
+                            <span class="time-text" id="current-time">Good Morning</span>
+                        </div>
+                        <h1 class="welcome-title">
+                            <span class="title-highlight">Ready to learn,</span> {{ user.full_name|default:user.username }}?
+                        </h1>
+                        <p class="welcome-subtitle">Your personalized learning journey continues</p>
+                    </div>
+                    
+                    <!-- Daily Progress Ring -->
+                    <div class="progress-ring">
+                        <svg class="progress-svg" width="120" height="120">
+                            <circle class="progress-bg" cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"/>
+                            <circle class="progress-fill" cx="60" cy="60" r="50" fill="none" stroke="url(#gradient)" stroke-width="8"
+                                    stroke-dasharray="314" stroke-dashoffset="{{ user_progress_offset|default:'157' }}"/>
+                            <defs>
+                                <linearGradient id="gradient">
+                                    <stop offset="0%" stop-color="#6366f1"/>
+                                    <stop offset="100%" stop-color="#8b5cf6"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="progress-text">
+                            <div class="progress-percentage">{{ user_daily_progress|default:'50' }}%</div>
+                            <div class="progress-label">Daily Goal</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Dashboard -->
+            <div class="quick-dashboard">
+                <div class="section-header">
+                    <h2>Quick Actions</h2>
+                    <p>Jump back into your learning flow</p>
+                </div>
+                
+                <div class="action-grid">
+                    <div class="quick-action-card primary-action">
+                        <div class="action-icon">
+                            {% icon 'upload' %}
+                            <div class="icon-pulse"></div>
+                        </div>
+                        <div class="action-content">
+                            <h3>Continue Learning</h3>
+                            <p>Upload new material or continue recent</p>
+                            <div class="action-buttons">
+                                <a href="{% url 'upload_note' %}" class="action-btn primary-btn">
+                                    <span class="btn-icon">{% icon 'upload' %}</span>
+                                    Upload New
+                                </a>
+                                <a href="{% url 'my_notes' %}" class="action-btn secondary-btn">
+                                    <span class="btn-icon">{% icon 'notes' %}</span>
+                                    My Notes
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-action-card">
+                        <div class="action-icon">
+                            {% icon 'quiz' %}
+                            <div class="icon-pulse"></div>
+                        </div>
+                        <div class="action-content">
+                            <h3>Practice Quiz</h3>
+                            <p>Test your knowledge with AI questions</p>
+                            <a href="{% url 'take_quiz' %}" class="action-btn">
+                                <span class="btn-icon">{% icon 'quiz' %}</span>
+                                Start Quiz
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-action-card">
+                        <div class="action-icon">
+                            {% icon 'performance' %}
+                            <div class="icon-pulse"></div>
+                        </div>
+                        <div class="action-content">
+                            <h3>View Progress</h3>
+                            <p>Track your learning analytics</p>
+                            <a href="{% url 'performance_report' %}" class="action-btn">
+                                <span class="btn-icon">{% icon 'analytics' %}</span>
+                                Analytics
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Streaks & Achievements -->
+            <div class="streaks-section">
+                <div class="section-header">
+                    <h2>Your Progress</h2>
+                    <p>Keep up the great work!</p>
+                </div>
+                
+                <div class="streaks-grid">
+                    <div class="streak-card">
+                        <div class="streak-icon fire-streak">
+                            {% icon 'star' %}
+                            <div class="streak-particles"></div>
+                        </div>
+                        <div class="streak-info">
+                            <div class="streak-number">{{ learning_streak|default:'7' }}</div>
+                            <div class="streak-label">Day Streak</div>
+                            <div class="streak-desc">Keep it going!</div>
+                        </div>
+                    </div>
+                    
+                    <div class="streak-card">
+                        <div class="streak-icon knowledge-streak">
+                            {% icon 'document' %}
+                            <div class="streak-particles"></div>
+                        </div>
+                        <div class="streak-info">
+                            <div class="streak-number">{{ total_study_time|default:'24' }}h</div>
+                            <div class="streak-label">Study Time</div>
+                            <div class="streak-desc">This week</div>
+                        </div>
+                    </div>
+                    
+                    <div class="streak-card">
+                        <div class="streak-icon achievement-streak">
+                            {% icon 'trophy' %}
+                            <div class="streak-particles"></div>
+                        </div>
+                        <div class="streak-info">
+                            <div class="streak-number">{{ achievements_unlocked|default:'3' }}</div>
+                            <div class="streak-label">Achievements</div>
+                            <div class="streak-desc">New milestone!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Feed -->
+            <div class="activity-feed">
+                <div class="section-header">
+                    <h2>Recent Activity</h2>
+                    <p>Your latest learning activities</p>
+                </div>
+                
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            {% icon 'upload' %}
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Uploaded New Note</div>
+                            <div class="activity-desc">{{ last_note_title|default:'Introduction to AI' }}</div>
+                            <div class="activity-time">{{ last_note_time|default:'2 hours ago' }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            {% icon 'quiz' %}
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Completed Quiz</div>
+                            <div class="activity-desc">Score: {{ last_quiz_score|default:'85%' }} on {{ last_quiz_topic|default:'Machine Learning' }}</div>
+                            <div class="activity-time">{{ last_quiz_time|default:'1 day ago' }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            {% icon 'audio' %}
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title">Audio Session</div>
+                            <div class="activity-desc">{{ last_audio_duration|default:'45 minutes' }} of podcast learning</div>
+                            <div class="activity-time">{{ last_audio_time|default:'3 days ago' }}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="view-all-activities">
+                    <a href="{% url 'dashboard' %}" class="view-all-btn">
+                        <span class="btn-icon">{% icon 'dashboard' %}</span>
+                        View Full Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recommended Learning Path -->
+            <div class="learning-path">
+                <div class="section-header">
+                    <h2>Recommended Next</h2>
+                    <p>Personalized learning suggestions</p>
+                </div>
+                
+                <div class="path-suggestions">
+                    {% with profile_completion_value=profile_completion|default:'30' %}
+                    <div class="path-card">
+                        <div class="path-icon">
+                            {% icon 'target' %}
+                        </div>
+                        <div class="path-content">
+                            <h3>Complete Your Profile</h3>
+                            <p>Add your learning preferences and goals</p>
+                            <div class="path-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: {{ profile_completion_value }}%"></div>
+                                </div>
+                                <span class="progress-text">{{ profile_completion_value }}% Complete</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    
+                    <div class="path-card">
+                        <div class="path-icon">
+                            {% icon 'book' %}
+                        </div>
+                        <div class="path-content">
+                            <h3>Explore Advanced Topics</h3>
+                            <p>Ready for more challenging material?</p>
+                            <a href="{% url 'take_quiz' %}" class="path-btn">
+                                <span class="btn-icon">{% icon 'rocket' %}</span>
+                                Start Advanced Quiz
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="path-card">
+                        <div class="path-icon">
+                            {% icon 'users' %}
+                        </div>
+                        <div class="path-content">
+                            <h3>Join Study Group</h3>
+                            <p>Connect with other learners</p>
+                            <a href="#" class="path-btn">
+                                <span class="btn-icon">{% icon 'community' %}</span>
+                                Find Study Partners
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <!-- Professional Landing Page for Visitors -->
+    <div class="professional-landing">
+        <div class="landing-container">
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span class="badge-icon">{% icon 'star' %}</span>
+                        <span class="badge-text">AI-Powered Learning</span>
+                    </div>
+                    
+                    <h1 class="hero-title">
+                        Intelligent Learning <span class="highlight">Reimagined</span>
+                    </h1>
+                    
+                    <p class="hero-description">
+                        Transform your study materials with AI-powered summaries, 
+                        podcast-quality audio, and adaptive quizzes.
+                    </p>
+                    
+                    <div class="hero-buttons">
+                        <a href="{% url 'register' %}" class="btn-primary">
+                            <span class="btn-icon">{% icon 'user' %}</span>
+                            Get Started Free
+                        </a>
+                        <a href="{% url 'login' %}" class="btn-secondary">
+                            <span class="btn-icon">{% icon 'login' %}</span>
+                            Sign In
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="features-section">
+                <div class="section-header">
+                    <h2>Powerful Learning Features</h2>
+                    <p>Everything you need for academic excellence</p>
+                </div>
+                
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">{% icon 'document' %}</div>
+                        <h3>AI Document Intelligence</h3>
+                        <p>Smart PDF processing with advanced NLP</p>
+                        <ul class="feature-points">
+                            <li><span class="check">{% icon 'check' %}</span> OCR technology</li>
+                            <li><span class="check">{% icon 'check' %}</span> Smart summarization</li>
+                            <li><span class="check">{% icon 'check' %}</span> Multi-format support</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">{% icon 'audio' %}</div>
+                        <h3>Podcast-Quality Audio</h3>
+                        <p>Professional voice reading experience</p>
+                        <ul class="feature-points">
+                            <li><span class="check">{% icon 'check' %}</span> Google US English</li>
+                            <li><span class="check">{% icon 'check' %}</span> Live controls</li>
+                            <li><span class="check">{% icon 'check' %}</span> Natural speech</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">{% icon 'quiz' %}</div>
+                        <h3>Smart Assessment</h3>
+                        <p>AI-generated quizzes with instant feedback</p>
+                        <ul class="feature-points">
+                            <li><span class="check">{% icon 'check' %}</span> Adaptive questions</li>
+                            <li><span class="check">{% icon 'check' %}</span> Performance tracking</li>
+                            <li><span class="check">{% icon 'check' %}</span> Detailed analytics</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">10K+</div>
+                        <div class="stat-label">Documents Processed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">95%</div>
+                        <div class="stat-label">Accuracy Rate</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">3x</div>
+                        <div class="stat-label">Faster Learning</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Section -->
+            <div class="cta-section">
+                <div class="cta-content">
+                    <h2>Transform Your Learning Today</h2>
+                    <p>Join thousands of students experiencing the future of education</p>
+                    <div class="cta-buttons">
+                        <a href="{% url 'register' %}" class="btn-primary btn-large">
+                            <span class="btn-icon">{% icon 'rocket' %}</span>
+                            Start Free Trial
+                        </a>
+                        <div class="cta-alt">
+                            <span>Already have an account?</span>
+                            <a href="{% url 'login' %}" class="btn-link">Sign In</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<style>
+/* Professional Landing Page Styles */
+.professional-landing {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    position: relative;
+    overflow: hidden;
+}
+
+.professional-landing::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+    animation: backgroundShift 20s ease-in-out infinite;
+    z-index: 0;
+}
+
+@keyframes backgroundShift {
+    0%, 100% { 
+        background: 
+            radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 40% 40%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+    }
+    33% { 
+        background: 
+            radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 60% 40%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+    }
+    66% { 
+        background: 
+            radial-gradient(circle at 60% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 40%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+    }
+}
+
+.landing-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Floating Particles */
+.professional-landing::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(2px 2px at 20% 30%, rgba(99, 102, 241, 0.3) 0%, transparent 100%),
+        radial-gradient(2px 2px at 60% 70%, rgba(139, 92, 246, 0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 10%, rgba(6, 182, 212, 0.2) 0%, transparent 100%),
+        radial-gradient(1px 1px at 10% 90%, rgba(99, 102, 241, 0.2) 0%, transparent 100%);
+    background-size: 200px 200px;
+    animation: float 25s ease-in-out infinite;
+    z-index: 0;
+}
+
+@keyframes float {
+    0%, 100% { 
+        transform: translate(0, 0) rotate(0deg); 
+    }
+    33% { 
+        transform: translate(30px, -30px) rotate(120deg); 
+    }
+    66% { 
+        transform: translate(-20px, 20px) rotate(240deg); 
+    }
+}
+
+/* Hero Section */
+.hero-section {
+    padding: 120px 0 80px;
+    text-align: center;
+    position: relative;
+}
+
+.hero-content {
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    border-radius: 50px;
+    padding: 8px 20px;
+    margin-bottom: 30px;
+    font-size: 0.9rem;
+    color: #a5b4fc;
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+    animation: badgeGlow 3s ease-in-out infinite;
+}
+
+.hero-badge::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+    border-radius: 50px;
+    animation: rotate 4s linear infinite;
+}
+
+@keyframes badgeGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.2); }
+    50% { box-shadow: 0 0 30px rgba(139, 92, 246, 0.3); }
+}
+
+@keyframes rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.hero-title {
+    font-size: 4.5rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 24px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    position: relative;
+    animation: titleSlideIn 1s ease-out;
+    text-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+}
+
+@keyframes titleSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-title .highlight {
+    color: #6366f1;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6, #06b6d4);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 3s ease-in-out infinite;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.hero-description {
+    font-size: 1.25rem;
+    color: #94a3b8;
+    margin-bottom: 40px;
+    line-height: 1.6;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    animation: descriptionFadeIn 1.2s ease-out 0.3s both;
+}
+
+@keyframes descriptionFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: buttonsSlideIn 1.4s ease-out 0.5s both;
+}
+
+@keyframes buttonsSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Enhanced Buttons */
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    text-decoration: none;
+    padding: 16px 32px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn-primary:hover::before {
+    left: 100%;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    color: #e2e8f0;
+    text-decoration: none;
+    padding: 16px 32px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 2px solid rgba(226, 232, 240, 0.2);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+}
+
+.btn-secondary:hover {
+    background: rgba(226, 232, 240, 0.1);
+    border-color: rgba(99, 102, 241, 0.4);
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+}
+
+.btn-large {
+    padding: 20px 40px;
+    font-size: 1.1rem;
+}
+
+.btn-link {
+    color: #6366f1;
+    text-decoration: none;
+    font-weight: 600;
+    margin-left: 8px;
+    transition: color 0.3s ease;
+    position: relative;
+}
+
+.btn-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: #6366f1;
+    transition: width 0.3s ease;
+}
+
+.btn-link:hover::after {
+    width: 100%;
+}
+
+.btn-link:hover {
+    color: #8b5cf6;
+}
+
+/* Features Section */
+.features-section {
+    padding: 100px 0;
+    text-align: center;
+    position: relative;
+}
+
+.features-section::before {
+    content: '';
+    position: absolute;
+    top: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulse 4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { 
+        transform: translateX(-50%) scale(1);
+        opacity: 0.3;
+    }
+    50% { 
+        transform: translateX(-50%) scale(1.1);
+        opacity: 0.1;
+    }
+}
+
+.section-header {
+    margin-bottom: 60px;
+    position: relative;
+    z-index: 2;
+}
+
+.section-header h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 16px;
+    animation: sectionTitleSlideIn 1.2s ease-out 0.7s both;
+}
+
+@keyframes sectionTitleSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.section-header p {
+    font-size: 1.1rem;
+    color: #94a3b8;
+    max-width: 600px;
+    margin: 0 auto;
+    animation: sectionSubtitleFadeIn 1.4s ease-out 0.9s both;
+}
+
+@keyframes sectionSubtitleFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.feature-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 40px 30px;
+    text-align: center;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent, rgba(99, 102, 241, 0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.feature-item:hover::before {
+    opacity: 1;
+}
+
+.feature-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(99, 102, 241, 0.4);
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+}
+
+.feature-icon {
+    font-size: 3rem;
+    color: #6366f1;
+    margin-bottom: 20px;
+    position: relative;
+    animation: iconFloat 3s ease-in-out infinite;
+}
+
+.feature-icon:nth-child(1) { animation-delay: 0s; }
+.feature-icon:nth-child(2) { animation-delay: 1s; }
+.feature-icon:nth-child(3) { animation-delay: 2s; }
+
+@keyframes iconFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.feature-item h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 12px;
+    position: relative;
+}
+
+.feature-item p {
+    font-size: 1rem;
+    color: #94a3b8;
+    margin-bottom: 24px;
+    line-height: 1.5;
+}
+
+.feature-points {
+    list-style: none;
+    padding: 0;
+    text-align: left;
+}
+
+.feature-points li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.3s ease;
+}
+
+.feature-item:hover .feature-points li {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.feature-item:hover .feature-points li:nth-child(1) { transition-delay: 0.1s; }
+.feature-item:hover .feature-points li:nth-child(2) { transition-delay: 0.2s; }
+.feature-item:hover .feature-points li:nth-child(3) { transition-delay: 0.3s; }
+
+.check {
+    color: #10b981;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    animation: checkBounce 2s ease-in-out infinite;
+}
+
+.check:nth-child(1) { animation-delay: 0s; }
+.check:nth-child(2) { animation-delay: 0.7s; }
+.check:nth-child(3) { animation-delay: 1.4s; }
+
+@keyframes checkBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* Stats Section */
+.stats-section {
+    padding: 80px 0;
+    background: rgba(255, 255, 255, 0.02);
+    position: relative;
+    overflow: hidden;
+}
+
+.stats-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.03), transparent),
+        linear-gradient(0deg, transparent, rgba(139, 92, 246, 0.03), transparent);
+    background-size: 100px 100px, 150px 150px;
+    animation: statsMove 20s linear infinite;
+}
+
+@keyframes statsMove {
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 100px 100px, 150px 150px; }
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 40px;
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.stats-grid .stat-item {
+    text-align: center;
+    padding: 30px 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.stats-grid .stat-item::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: all 0.5s ease;
+}
+
+.stats-grid .stat-item:hover::before {
+    width: 150px;
+    height: 150px;
+}
+
+.stats-grid .stat-number {
+    font-size: 3rem;
+    font-weight: 800;
+    color: #6366f1;
+    margin-bottom: 8px;
+    position: relative;
+    animation: numberCount 2s ease-out;
+}
+
+@keyframes numberCount {
+    from {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.stats-grid .stat-label {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* CTA Section */
+.cta-section {
+    padding: 100px 0;
+    text-align: center;
+    position: relative;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.8));
+}
+
+.cta-content {
+    max-width: 700px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.cta-content h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 20px;
+    animation: ctaTitleSlideIn 1.6s ease-out 1.1s both;
+}
+
+@keyframes ctaTitleSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.cta-content p {
+    font-size: 1.1rem;
+    color: #94a3b8;
+    margin-bottom: 40px;
+    line-height: 1.6;
+    animation: ctaSubtitleFadeIn 1.8s ease-out 1.3s both;
+}
+
+@keyframes ctaSubtitleFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cta-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    animation: ctaButtonsSlideIn 2s ease-out 1.5s both;
+}
+
+@keyframes ctaButtonsSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.cta-alt {
+    display: flex;
+    align-items: center;
+    color: #94a3b8;
+    font-size: 0.95rem;
+    animation: ctaAltFadeIn 2.2s ease-out 1.7s both;
+}
+
+@keyframes ctaAltFadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Authenticated User Dashboard */
+.professional-dashboard {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    min-height: 100vh;
+    padding: 40px 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.professional-dashboard::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 25% 25%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 75% 75%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 50%);
+    animation: dashboardBackgroundShift 25s ease-in-out infinite;
+    z-index: 0;
+}
+
+@keyframes dashboardBackgroundShift {
+    0%, 100% { 
+        background: 
+            radial-gradient(circle at 25% 25%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 75% 75%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 50%);
+    }
+    33% { 
+        background: 
+            radial-gradient(circle at 75% 25%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 25% 75%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 50%);
+    }
+    66% { 
+        background: 
+            radial-gradient(circle at 50% 25%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 50% 75%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 25% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 50%);
+    }
+}
+
+.professional-dashboard::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(1px 1px at 15% 25%, rgba(99, 102, 241, 0.2) 0%, transparent 100%),
+        radial-gradient(1px 1px at 85% 75%, rgba(139, 92, 246, 0.2) 0%, transparent 100%),
+        radial-gradient(2px 2px at 50% 15%, rgba(6, 182, 212, 0.15) 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 85%, rgba(99, 102, 241, 0.15) 0%, transparent 100%);
+    background-size: 300px 300px;
+    animation: dashboardFloat 30s ease-in-out infinite;
+    z-index: 0;
+}
+
+@keyframes dashboardFloat {
+    0%, 100% { 
+        transform: translate(0, 0) rotate(0deg); 
+    }
+    33% { 
+        transform: translate(20px, -15px) rotate(120deg); 
+    }
+    66% { 
+        transform: translate(-15px, 10px) rotate(240deg); 
+    }
+}
+
+.dashboard-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-section {
+    margin-bottom: 60px;
+    animation: welcomeSlideIn 1.2s ease-out;
+}
+
+@keyframes welcomeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.welcome-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+}
+
+.welcome-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent, rgba(99, 102, 241, 0.03), transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.welcome-card:hover::before {
+    opacity: 1;
+}
+
+.welcome-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(99, 102, 241, 0.3);
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+}
+
+.welcome-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    position: relative;
+}
+
+.welcome-icon {
+    font-size: 3rem;
+    color: #6366f1;
+    animation: welcomeIconFloat 4s ease-in-out infinite;
+    position: relative;
+}
+
+@keyframes welcomeIconFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-8px) rotate(5deg); }
+}
+
+.welcome-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 60px;
+    height: 60px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: iconGlow 3s ease-in-out infinite;
+}
+
+@keyframes iconGlow {
+    0%, 100% { 
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.3;
+    }
+    50% { 
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 0.1;
+    }
+}
+
+.welcome-text h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 8px;
+    position: relative;
+    animation: welcomeTitleSlideIn 1.4s ease-out 0.2s both;
+}
+
+@keyframes welcomeTitleSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.welcome-text p {
+    font-size: 1.1rem;
+    color: #94a3b8;
+    animation: welcomeSubtitleFadeIn 1.6s ease-out 0.4s both;
+}
+
+@keyframes welcomeSubtitleFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.quick-stats-row {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: statsSlideIn 1.8s ease-out 0.6s both;
+}
+
+@keyframes statsSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stat-box {
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 140px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.stat-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.6s ease;
+}
+
+.stat-box:hover::before {
+    left: 100%;
+}
+
+.stat-box:hover {
+    background: rgba(99, 102, 241, 0.15);
+    border-color: rgba(99, 102, 241, 0.4);
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+}
+
+.stat-icon-small {
+    font-size: 2rem;
+    color: #6366f1;
+    animation: statIconBounce 3s ease-in-out infinite;
+}
+
+.stat-icon-small:nth-child(1) { animation-delay: 0s; }
+.stat-icon-small:nth-child(2) { animation-delay: 1s; }
+.stat-icon-small:nth-child(3) { animation-delay: 2s; }
+
+@keyframes statIconBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+.stat-details {
+    text-align: left;
+}
+
+.stat-details .stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #6366f1;
+    line-height: 1;
+    animation: numberCount 2s ease-out;
+}
+
+@keyframes numberCount {
+    from {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.stat-details .stat-label {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    margin-top: 40px;
+    animation: actionsSlideIn 2s ease-out 0.8s both;
+}
+
+@keyframes actionsSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.action-tile {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.action-tile::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, transparent, rgba(99, 102, 241, 0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.action-tile:hover::before {
+    opacity: 1;
+}
+
+.action-tile:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(99, 102, 241, 0.4);
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+}
+
+.tile-icon {
+    font-size: 2.5rem;
+    color: #6366f1;
+    margin-bottom: 20px;
+    position: relative;
+    animation: tileIconFloat 4s ease-in-out infinite;
+}
+
+.tile-icon:nth-child(1) { animation-delay: 0s; }
+.tile-icon:nth-child(2) { animation-delay: 1s; }
+.tile-icon:nth-child(3) { animation-delay: 2s; }
+.tile-icon:nth-child(4) { animation-delay: 3s; }
+
+@keyframes tileIconFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+}
+
+.tile-content h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 8px;
+    position: relative;
+}
+
+.tile-content p {
+    font-size: 0.95rem;
+    color: #94a3b8;
+    margin-bottom: 20px;
+    transition: color 0.3s ease;
+}
+
+.action-tile:hover .tile-content p {
+    color: #e2e8f0;
+}
+
+.tile-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    text-decoration: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.tile-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.tile-btn:hover::before {
+    left: 100%;
+}
+
+.tile-btn:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 3rem;
+    }
+    
+    .features-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    
+    .actions-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .welcome-header {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .quick-stats-row {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.feature-item {
+    animation: fadeInUp 0.6s ease;
+}
+
+.feature-item:nth-child(1) { animation-delay: 0.1s; }
+.feature-item:nth-child(2) { animation-delay: 0.2s; }
+.feature-item:nth-child(3) { animation-delay: 0.3s; }
+
+.action-tile {
+    animation: fadeInUp 0.6s ease;
+}
+
+.action-tile:nth-child(1) { animation-delay: 0.1s; }
+.action-tile:nth-child(2) { animation-delay: 0.2s; }
+.action-tile:nth-child(3) { animation-delay: 0.3s; }
+.action-tile:nth-child(4) { animation-delay: 0.4s; }
+</style>
+
+<style>
+/* Learning Hub Styles for Authenticated Users */
+.learning-hub {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    position: relative;
+    overflow: hidden;
+}
+
+.learning-hub::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 25% 25%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 75% 75%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 50%);
+    animation: hubBackgroundShift 25s ease-in-out infinite;
+    z-index: 0;
+}
+
+@keyframes hubBackgroundShift {
+    0%, 100% { 
+        background: 
+            radial-gradient(circle at 25% 25%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 75% 75%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 50%);
+    }
+    33% { 
+        background: 
+            radial-gradient(circle at 75% 25%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 25% 75%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 50%);
+    }
+    66% { 
+        background: 
+            radial-gradient(circle at 50% 25%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 50% 75%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 25% 50%, rgba(6, 182, 212, 0.04) 0%, transparent 50%);
+    }
+}
+
+.hub-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Welcome Banner */
+.welcome-banner {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 40px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+    animation: welcomeBannerSlideIn 1.2s ease-out;
+}
+
+@keyframes welcomeBannerSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.welcome-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.welcome-greeting {
+    flex: 1;
+    min-width: 300px;
+}
+
+.greeting-time {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    animation: timeGlow 3s ease-in-out infinite;
+}
+
+@keyframes timeGlow {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+}
+
+.time-icon {
+    font-size: 1.2rem;
+    color: #6366f1;
+}
+
+.time-text {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #94a3b8;
+}
+
+.welcome-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 12px;
+    line-height: 1.2;
+}
+
+.title-highlight {
+    color: #6366f1;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.welcome-subtitle {
+    font-size: 1.1rem;
+    color: #94a3b8;
+    line-height: 1.5;
+}
+
+/* Progress Ring */
+.progress-ring {
+    position: relative;
+    animation: progressRingFloat 4s ease-in-out infinite;
+}
+
+@keyframes progressRingFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.progress-svg {
+    filter: drop-shadow(0 4px 8px rgba(99, 102, 241, 0.2));
+}
+
+.progress-fill {
+    animation: progressFill 2s ease-out;
+    transform-origin: center;
+    transform: rotate(-90deg);
+}
+
+@keyframes progressFill {
+    from {
+        stroke-dashoffset: 314;
+    }
+    to {
+        stroke-dashoffset: 157;
+    }
+}
+
+.progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.progress-percentage {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #6366f1;
+    line-height: 1;
+}
+
+.progress-label {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Section Headers */
+.section-header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: sectionHeaderSlideIn 1.4s ease-out;
+}
+
+@keyframes sectionHeaderSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.section-header h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.section-header p {
+    font-size: 1rem;
+    color: #94a3b8;
+}
+
+/* Quick Dashboard */
+.quick-dashboard {
+    margin-bottom: 60px;
+}
+
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    animation: actionGridSlideIn 1.6s ease-out;
+}
+
+@keyframes actionGridSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.quick-action-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.quick-action-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(99, 102, 241, 0.3);
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(99, 102, 241, 0.2);
+}
+
+.primary-action {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.05));
+    border-color: rgba(99, 102, 241, 0.2);
+}
+
+.primary-action:hover {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+    border-color: rgba(99, 102, 241, 0.4);
+}
+
+.action-icon {
+    position: relative;
+    font-size: 2.5rem;
+    color: #6366f1;
+    margin-bottom: 20px;
+    display: inline-block;
+}
+
+.icon-pulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 60px;
+    height: 60px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: iconPulse 3s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% { 
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.3;
+    }
+    50% { 
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: 0.1;
+    }
+}
+
+.action-content h3 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.action-content p {
+    font-size: 0.95rem;
+    color: #94a3b8;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.primary-btn {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+}
+
+.primary-btn:hover {
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+
+.secondary-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.secondary-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.1);
+}
+
+/* Streaks Section */
+.streaks-section {
+    margin-bottom: 60px;
+}
+
+.streaks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    animation: streaksSlideIn 1.8s ease-out;
+}
+
+@keyframes streaksSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.streak-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.streak-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(99, 102, 241, 0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(99, 102, 241, 0.2);
+}
+
+.streak-icon {
+    position: relative;
+    font-size: 2rem;
+    color: #6366f1;
+    margin-bottom: 15px;
+    display: inline-block;
+}
+
+.fire-streak { color: #ef4444; }
+.knowledge-streak { color: #10b981; }
+.achievement-streak { color: #f59e0b; }
+
+.streak-particles {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: streakParticles 4s ease-in-out infinite;
+}
+
+@keyframes streakParticles {
+    0%, 100% { 
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.3;
+    }
+    50% { 
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 0.1;
+    }
+}
+
+.streak-number {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 5px;
+}
+
+.streak-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.streak-desc {
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
+
+/* Activity Feed */
+.activity-feed {
+    margin-bottom: 60px;
+}
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 30px;
+    animation: activityFeedSlideIn 2s ease-out;
+}
+
+@keyframes activityFeedSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.activity-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(99, 102, 241, 0.2);
+    transform: translateX(5px);
+}
+
+.activity-icon {
+    font-size: 1.5rem;
+    color: #6366f1;
+    flex-shrink: 0;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 5px;
+}
+
+.activity-desc {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    margin-bottom: 5px;
+}
+
+.activity-time {
+    font-size: 0.8rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.view-all-activities {
+    text-align: center;
+}
+
+.view-all-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+    color: #e2e8f0;
+    padding: 15px 30px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.view-all-btn:hover {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+    border-color: rgba(99, 102, 241, 0.4);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+}
+
+/* Learning Path */
+.learning-path {
+    margin-bottom: 40px;
+}
+
+.path-suggestions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    animation: learningPathSlideIn 2.2s ease-out;
+}
+
+@keyframes learningPathSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.path-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.path-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(99, 102, 241, 0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(99, 102, 241, 0.2);
+}
+
+.path-icon {
+    font-size: 2rem;
+    color: #6366f1;
+    margin-bottom: 15px;
+}
+
+.path-content h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.path-content p {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.path-progress {
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+}
+
+.path-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.path-btn:hover {
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+
+.btn-icon {
+    font-size: 0.9rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .hub-container {
+        padding: 20px 15px;
+    }
+    
+    .welcome-content {
+        flex-direction: column;
+        gap: 30px;
+    }
+    
+    .welcome-title {
+        font-size: 2rem;
+    }
+    
+    .action-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .streaks-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .path-suggestions {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+@media (max-width: 576px) {
+    .welcome-banner {
+        padding: 25px;
+    }
+    
+    .quick-action-card,
+    .streak-card,
+    .path-card {
+        padding: 20px;
+    }
+    
+    .activity-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+}
+</style>
+{% endblock %}

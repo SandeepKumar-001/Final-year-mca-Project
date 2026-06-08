@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+
+<style>
+    .quiz-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    
+    .quiz-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .quiz-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .quiz-subtitle {
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+    
+    .question-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        border: 1px solid #e8e8e8;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .question-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+    
+    .question-number {
+        background: #667eea;
+        color: white;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .question-text {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+    
+    .option-label {
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: block;
+        position: relative;
+    }
+    
+    .option-label:hover {
+        background: #e3f2fd;
+        border-color: #667eea;
+        transform: translateX(5px);
+    }
+    
+    .option-input:checked + .option-label {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: #667eea;
+        font-weight: 600;
+    }
+    
+    .option-input {
+        position: absolute;
+        opacity: 0;
+    }
+    
+    .option-text {
+        margin-left: 2rem;
+        font-size: 1.05rem;
+        line-height: 1.5;
+    }
+    
+    .submit-section {
+        text-align: center;
+        margin-top: 3rem;
+    }
+    
+    .submit-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 1rem 3rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .progress-info {
+        background: #f8f9fa;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        text-align: center;
+        border: 1px solid #e9ecef;
+    }
+    
+    .progress-text {
+        color: #6c757d;
+        font-weight: 600;
+    }
+    
+    .progress-number {
+        color: #667eea;
+        font-weight: 700;
+        font-size: 1.2rem;
+    }
+</style>
+
+<div class="quiz-container">
+    <div class="quiz-header">
+        <h1 class="quiz-title">📝 AI Quiz</h1>
+        <p class="quiz-subtitle">{{ attempt.note.title }}</p>
+    </div>
+    
+    <div class="progress-info">
+        <span class="progress-text">Total Questions: </span>
+        <span class="progress-number">{{ questions|length }}</span>
+    </div>
+
+    <form method="POST" action="{% url 'submit_quiz' attempt.id %}">
+        {% csrf_token %}
+
+        {% for q in questions %}
+            <div class="question-card">
+                <div class="question-number">{{ forloop.counter }}</div>
+                <div class="question-text">{{ q.question }}</div>
+
+                <input type="radio" name="question_{{ q.id }}" value="A" id="question_{{ q.id }}A" class="option-input">
+                <label for="question_{{ q.id }}A" class="option-label">
+                    <span class="option-text">{{ q.option_a }}</span>
+                </label>
+
+                <input type="radio" name="question_{{ q.id }}" value="B" id="question_{{ q.id }}B" class="option-input">
+                <label for="question_{{ q.id }}B" class="option-label">
+                    <span class="option-text">{{ q.option_b }}</span>
+                </label>
+
+                <input type="radio" name="question_{{ q.id }}" value="C" id="question_{{ q.id }}C" class="option-input">
+                <label for="question_{{ q.id }}C" class="option-label">
+                    <span class="option-text">{{ q.option_c }}</span>
+                </label>
+
+                <input type="radio" name="question_{{ q.id }}" value="D" id="question_{{ q.id }}D" class="option-input">
+                <label for="question_{{ q.id }}D" class="option-label">
+                    <span class="option-text">{{ q.option_d }}</span>
+                </label>
+            </div>
+        {% endfor %}
+
+        <div class="submit-section">
+            <button type="submit" class="submit-btn">
+                🎯 Submit Quiz
+            </button>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

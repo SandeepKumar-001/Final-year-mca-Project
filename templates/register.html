@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="auth-wrapper">
+
+    <div class="auth-box">
+
+        <h2 class="auth-heading">Create Your Account</h2>
+        <p class="auth-text">Start your intelligent learning journey</p>
+
+        <!-- Display Django Messages -->
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <span class="alert-icon">
+                            {% if message.tags == 'error' %}
+                                ❌
+                            {% elif message.tags == 'success' %}
+                                ✅
+                            {% elif message.tags == 'warning' %}
+                                ⚠️
+                            {% else %}
+                                ℹ️
+                            {% endif %}
+                        </span>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Form Field Errors -->
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                <div class="alert-icon">❌</div>
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    {{ form.full_name }}
+                    {% if form.full_name.errors %}
+                        <div class="field-error">
+                            {% for error in form.full_name.errors %}
+                                <span class="error-icon">⚠️</span> {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label>Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="field-error">
+                            {% for error in form.username.errors %}
+                                <span class="error-icon">⚠️</span> {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Age</label>
+                    {{ form.age }}
+                    {% if form.age.errors %}
+                        <div class="field-error">
+                            {% for error in form.age.errors %}
+                                <span class="error-icon">⚠️</span> {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}
+                        <div class="field-error">
+                            {% for error in form.phone_number.errors %}
+                                <span class="error-icon">⚠️</span> {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group full">
+                <label>Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="field-error">
+                        {% for error in form.email.errors %}
+                            <span class="error-icon">⚠️</span> {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Password</label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                        <div class="field-error">
+                            {% for error in form.password1.errors %}
+                                <span class="error-icon">⚠️</span> {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="password-help">
+                        <small>• At least 8 characters<br>• Mix of letters and numbers</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <div class="field-error">
+                            {% for error in form.password2.errors %}
+                                <span class="error-icon">⚠️</span> {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <button type="submit" class="auth-btn">
+                Register
+            </button>
+
+        </form>
+
+        <div class="auth-link">
+            Already a user?
+            <a href="{% url 'login' %}">Login here</a>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+/* Messages Container */
+.messages-container {
+    margin-bottom: 20px;
+}
+
+.alert {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    animation: slideDown 0.3s ease-out;
+}
+
+.alert-icon {
+    margin-right: 10px;
+    font-size: 16px;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+.btn-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    opacity: 0.5;
+}
+
+.btn-close:hover {
+    opacity: 1;
+}
+
+/* Field Errors */
+.field-error {
+    margin-top: 5px;
+    padding: 8px 12px;
+    background-color: #fff5f5;
+    border: 1px solid #fed7d7;
+    border-radius: 6px;
+    color: #c53030;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    animation: slideDown 0.2s ease-out;
+}
+
+.error-icon {
+    margin-right: 6px;
+    font-size: 12px;
+}
+
+/* Password Help */
+.password-help {
+    margin-top: 5px;
+    padding: 8px 12px;
+    background-color: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    color: #4a5568;
+    font-size: 12px;
+}
+
+/* Animation */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Form field highlighting on error */
+.form-input.error {
+    border-color: #e53e3e !important;
+    box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1) !important;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #4299e1;
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+}
+</style>
+
+<script>
+// Add error class to form fields with errors
+document.addEventListener('DOMContentLoaded', function() {
+    {% if form.errors %}
+        {% for field in form %}
+            {% if field.errors %}
+                document.getElementById('id_{{ field.name }}').classList.add('error');
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    
+    // Auto-hide success messages after 5 seconds
+    setTimeout(function() {
+        const successAlerts = document.querySelectorAll('.alert-success');
+        successAlerts.forEach(function(alert) {
+            alert.style.transition = 'opacity 0.5s';
+            alert.style.opacity = '0';
+            setTimeout(function() {
+                alert.remove();
+            }, 500);
+        });
+    }, 5000);
+});
+</script>
+
+{% endblock %}

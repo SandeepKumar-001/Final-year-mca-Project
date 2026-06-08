@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TTS Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a2e; color: white; }
+        .control { margin: 10px 0; padding: 10px; background: #2d2d44; border-radius: 8px; }
+        button { padding: 10px 20px; margin: 5px; background: #6366f1; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #4f46e5; }
+        input { width: 100%; margin: 5px 0; }
+        #status { padding: 10px; background: #1e293b; border-radius: 5px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🎙️ Simple TTS Test</h1>
+    
+    <div class="control">
+        <label>Text to Speak:</label>
+        <input type="text" id="textInput" value="Hello! This is a test of the text-to-speech system. The voice quality should sound natural and clear, like a podcast narrator." style="height: 80px;">
+    </div>
+    
+    <div class="control">
+        <label>Speed (0.1-2.0):</label>
+        <input type="range" id="speedRange" min="0.1" max="2.0" step="0.1" value="1.0">
+        <span id="speedValue">1.0</span>
+    </div>
+    
+    <div class="control">
+        <label>Pitch (0.5-1.5):</label>
+        <input type="range" id="pitchRange" min="0.5" max="1.5" step="0.1" value="1.0">
+        <span id="pitchValue">1.0</span>
+    </div>
+    
+    <div class="control">
+        <label>Volume (0-1.0):</label>
+        <input type="range" id="volumeRange" min="0" max="1.0" step="0.1" value="0.9">
+        <span id="volumeValue">0.9</span>
+    </div>
+    
+    <div class="control">
+        <label>Voice:</label>
+        <select id="voiceSelect">
+            <option value="">Loading voices...</option>
+        </select>
+    </div>
+    
+    <div class="control">
+        <button onclick="speakText()">▶️ Speak</button>
+        <button onclick="pauseText()">⏸️ Pause</button>
+        <button onclick="stopText()">⏹️ Stop</button>
+    </div>
+    
+    <div id="status">Ready</div>
+
+    <script>
+        let currentUtterance = null;
+        
+        // Load voices
+        function loadVoices() {
+            const voices = speechSynthesis.getVoices();
+            const voiceSelect = document.getElementById('voiceSelect');
+            voiceSelect.innerHTML = '';
+            
+            // Sort voices to put Google US English first
+            const sortedVoices = voices.sort((a, b) => {
+                // Prioritize Google US English
+                const aIsGoogleUS = a.name.includes('Google') && a.lang.includes('en-US');
+                const bIsGoogleUS = b.name.includes('Google') && b.lang.includes('en-US');
+                
+                if (aIsGoogleUS && !bIsGoogleUS) return -1;
+                if (!aIsGoogleUS && bIsGoogleUS) return 1;
+                
+                // Then prioritize other Google English voices
+                const aIsGoogle = a.name.includes('Google') && a.lang.includes('en');
+                const bIsGoogle = b.name.includes('Google') && b.lang.includes('en');
+                
+                if (aIsGoogle && !bIsGoogle) return -1;
+                if (!aIsGoogle && bIsGoogle) return 1;
+                
+                return 0;
+            });
+            
+            let defaultSelected = false;
+            
+            sortedVoices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                
+                if (voice.name.includes('Google') || voice.name.includes('Samantha')) {
+                    option.textContent += ' ⭐';
+                }
+                
+                // Set Google US English as default
+                if (!defaultSelected && voice.name.includes('Google') && voice.lang.includes('en-US')) {
+                    option.selected = true;
+                    defaultSelected = true;
+                }
+                
+                voiceSelect.appendChild(option);
+            });
+            
+            console.log('Available voices:', sortedVoices);
+            console.log('Default voice selected: Google US English');
+        }
+        
+        // Update control displays
+        function updateDisplays() {
+            const speedValue = document.getElementById('speedValue');
+            const pitchValue = document.getElementById('pitchValue');
+            const volumeValue = document.getElementById('volumeValue');
+            
+            speedValue.textContent = document.getElementById('speedRange').value;
+            pitchValue.textContent = document.getElementById('pitchRange').value;
+            volumeValue.textContent = document.getElementById('volumeRange').value;
+            
+            // Apply changes to current speech if playing
+            if (currentUtterance && speechSynthesis.speaking) {
+                currentUtterance.rate = parseFloat(document.getElementById('speedRange').value);
+                currentUtterance.pitch = parseFloat(document.getElementById('pitchRange').value);
+                currentUtterance.volume = parseFloat(document.getElementById('volumeRange').value);
+                console.log('Live update applied:', {
+                    rate: currentUtterance.rate,
+                    pitch: currentUtterance.pitch,
+                    volume: currentUtterance.volume
+                });
+            }
+        }
+        
+        // Speak text
+        function speakText() {
+            const text = document.getElementById('textInput').value;
+            if (!text || !speechSynthesis) return;
+            
+            stopText();
+            
+            const voices = speechSynthesis.getVoices();
+            const voiceSelect = document.getElementById('voiceSelect');
+            const selectedVoice = voices[voiceSelect.value] || voices[0];
+            
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            currentUtterance.voice = selectedVoice;
+            currentUtterance.rate = parseFloat(document.getElementById('speedRange').value);
+            currentUtterance.pitch = parseFloat(document.getElementById('pitchRange').value);
+            currentUtterance.volume = parseFloat(document.getElementById('volumeRange').value);
+            
+            currentUtterance.onstart = () => {
+                document.getElementById('status').textContent = 'Speaking...';
+                document.getElementById('status').style.background = '#10b981';
+            };
+            
+            currentUtterance.onend = () => {
+                document.getElementById('status').textContent = 'Ready';
+                document.getElementById('status').style.background = '#1e293b';
+            };
+            
+            currentUtterance.onerror = (event) => {
+                console.error('Speech error:', event);
+                document.getElementById('status').textContent = 'Error';
+                document.getElementById('status').style.background = '#ef4444';
+            };
+            
+            speechSynthesis.speak(currentUtterance);
+        }
+        
+        // Pause speech
+        function pauseText() {
+            if (currentUtterance && speechSynthesis.speaking) {
+                speechSynthesis.pause();
+                document.getElementById('status').textContent = 'Paused';
+                document.getElementById('status').style.background = '#f59e0b';
+            }
+        }
+        
+        // Stop speech
+        function stopText() {
+            speechSynthesis.cancel();
+            currentUtterance = null;
+            document.getElementById('status').textContent = 'Ready';
+            document.getElementById('status').style.background = '#1e293b';
+        }
+        
+        // Setup listeners
+        document.getElementById('speedRange').addEventListener('input', updateDisplays);
+        document.getElementById('pitchRange').addEventListener('input', updateDisplays);
+        document.getElementById('volumeRange').addEventListener('input', updateDisplays);
+        
+        // Initialize
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        
+        loadVoices();
+        
+        // Load voices after a short delay
+        setTimeout(loadVoices, 100);
+    </script>
+</body>
+</html>

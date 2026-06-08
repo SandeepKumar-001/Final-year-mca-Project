@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+
+<style>
+    .quiz-container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    
+    .quiz-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .quiz-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 0.5rem;
+    }
+    
+    .quiz-subtitle {
+        color: #94a3b8;
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+    
+    .question-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+    
+    .question-card:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(99, 102, 241, 0.3);
+        transform: translateY(-2px);
+    }
+    
+    .question-number {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+    
+    .question-text {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+    
+    .option-label {
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: block;
+        position: relative;
+        color: #e2e8f0;
+    }
+    
+    .option-label:hover {
+        background: rgba(99, 102, 241, 0.1);
+        border-color: rgba(99, 102, 241, 0.3);
+        transform: translateX(5px);
+        color: #ffffff;
+    }
+    
+    .option-input:checked + .option-label {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+        border-color: #6366f1;
+        color: #ffffff;
+        font-weight: 600;
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+    }
+    
+    .option-input {
+        position: absolute;
+        opacity: 0;
+    }
+    
+    .option-text {
+        margin-left: 2rem;
+        font-size: 1.05rem;
+        line-height: 1.5;
+    }
+    
+    .submit-section {
+        text-align: center;
+        margin-top: 3rem;
+    }
+    
+    .submit-btn {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border: none;
+        padding: 1rem 3rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(99, 102, 241, 0.3);
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);
+        background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    }
+    
+    .progress-info {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        text-align: center;
+        backdrop-filter: blur(10px);
+    }
+    
+    .progress-text {
+        color: #94a3b8;
+        font-weight: 600;
+    }
+    
+    .progress-number {
+        color: #6366f1;
+        font-weight: 700;
+        font-size: 1.2rem;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .quiz-title {
+            font-size: 1.5rem;
+        }
+        
+        .question-card {
+            padding: 1.5rem;
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+        }
+        
+        .option-text {
+            font-size: 1rem;
+            margin-left: 1.5rem;
+        }
+    }
+</style>
+
+<section class="hero">
+    <div class="container">
+        <div class="quiz-container">
+            <div class="quiz-header">
+                <h1 class="quiz-title">📝 AI Quiz</h1>
+                <p class="quiz-subtitle">{{ attempt.note.title }}</p>
+            </div>
+            
+            <div class="progress-info">
+                <span class="progress-text">Total Questions: </span>
+                <span class="progress-number">{{ questions|length }}</span>
+            </div>
+
+            <form method="POST" action="{% url 'submit_quiz' attempt.id %}">
+                {% csrf_token %}
+
+                {% for q in questions %}
+                    <div class="question-card">
+                        <div class="question-number">{{ forloop.counter }}</div>
+                        <div class="question-text">{{ q.question }}</div>
+
+                        <input type="radio" name="question_{{ q.id }}" value="A" id="question_{{ q.id }}A" class="option-input">
+                        <label for="question_{{ q.id }}A" class="option-label">
+                            <span class="option-text">{{ q.option_a }}</span>
+                        </label>
+
+                        <input type="radio" name="question_{{ q.id }}" value="B" id="question_{{ q.id }}B" class="option-input">
+                        <label for="question_{{ q.id }}B" class="option-label">
+                            <span class="option-text">{{ q.option_b }}</span>
+                        </label>
+
+                        <input type="radio" name="question_{{ q.id }}" value="C" id="question_{{ q.id }}C" class="option-input">
+                        <label for="question_{{ q.id }}C" class="option-label">
+                            <span class="option-text">{{ q.option_c }}</span>
+                        </label>
+
+                        <input type="radio" name="question_{{ q.id }}" value="D" id="question_{{ q.id }}D" class="option-input">
+                        <label for="question_{{ q.id }}D" class="option-label">
+                            <span class="option-text">{{ q.option_d }}</span>
+                        </label>
+                    </div>
+                {% endfor %}
+
+                <div class="submit-section">
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        🎯 Submit Quiz
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+document.getElementById('submitBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    
+    const form = e.target.closest('form');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    // Disable button and show loading
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '⏳ Submitting...';
+    
+    // Submit the form
+    fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('Error: ' + data.error);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '🎯 Submit Quiz';
+        } else {
+            // Redirect to enhanced results page
+            window.location.href = `/quiz-results/${data.attempt_id}/`;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '🎯 Submit Quiz';
+    });
+});
+</script>
+
+{% endblock %}

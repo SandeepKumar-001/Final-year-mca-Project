@@ -1,0 +1,1182 @@
+{% load static %}
+{% load custom_icons %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Adaptive Tutor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <!-- Enhanced Navbar Styles -->
+    <style>
+        /* Base Navbar Styles */
+        .custom-nav {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+            padding: 12px 0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: visible;
+            z-index: 1000;
+        }
+
+        .custom-nav::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.05), transparent);
+            transition: left 0.8s ease;
+        }
+
+        .custom-nav:hover::before {
+            left: 100%;
+        }
+
+        .custom-nav:hover {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.98));
+            border-bottom-color: rgba(99, 102, 241, 0.3);
+        }
+
+        /* Logo Container */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        /* 3D Logo Animation */
+        .logo-3d-container {
+            position: relative;
+            perspective: 1000px;
+            margin-right: 15px;
+        }
+
+        .logo-3d {
+            width: 40px;
+            height: 40px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: logoFlip 8s ease-in-out infinite;
+            transition: transform 0.6s ease;
+        }
+
+        .logo-container:hover .logo-3d {
+            animation-play-state: paused;
+            transform: rotateY(360deg) scale(1.1);
+        }
+
+        @keyframes logoFlip {
+            0%, 100% { transform: rotateY(0deg) rotateX(0deg); }
+            25% { transform: rotateY(90deg) rotateX(5deg); }
+            50% { transform: rotateY(180deg) rotateX(0deg); }
+            75% { transform: rotateY(270deg) rotateX(-5deg); }
+        }
+
+        .logo-reflection {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, transparent 50%);
+            border-radius: 50%;
+            opacity: 0;
+            animation: logoReflection 8s ease-in-out infinite;
+        }
+
+        @keyframes logoReflection {
+            0%, 100% { opacity: 0; }
+            25% { opacity: 0.3; }
+            50% { opacity: 0; }
+            75% { opacity: 0.3; }
+        }
+
+        /* Logo Particles */
+        .logo-particles {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.8) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .particle-1 {
+            animation: particleFloat1 6s ease-in-out infinite;
+        }
+
+        .particle-2 {
+            animation: particleFloat2 6s ease-in-out infinite;
+            animation-delay: 2s;
+        }
+
+        .particle-3 {
+            animation: particleFloat3 6s ease-in-out infinite;
+            animation-delay: 4s;
+        }
+
+        @keyframes particleFloat1 {
+            0%, 100% { 
+                transform: translate(0, 0) scale(0);
+                opacity: 0;
+            }
+            50% { 
+                transform: translate(-20px, -15px) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes particleFloat2 {
+            0%, 100% { 
+                transform: translate(0, 0) scale(0);
+                opacity: 0;
+            }
+            50% { 
+                transform: translate(25px, -10px) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes particleFloat3 {
+            0%, 100% { 
+                transform: translate(0, 0) scale(0);
+                opacity: 0;
+            }
+            50% { 
+                transform: translate(-15px, 10px) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Brand Text */
+        .brand-text-container {
+            position: relative;
+        }
+
+        .brand-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .brand-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .logo-container:hover .brand-glow {
+            opacity: 1;
+        }
+
+        /* Navigation Items */
+        .nav-items {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1000;
+        }
+
+        /* User Info (Authenticated) */
+        .nav-user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            margin-right: 20px;
+            animation: userSlideIn 0.6s ease-out;
+        }
+
+        @keyframes userSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .user-avatar {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            font-size: 0.9rem;
+            overflow: hidden;
+        }
+
+        .avatar-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: avatarGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes avatarGlow {
+            0%, 100% { 
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            50% { 
+                transform: scale(1.1);
+                opacity: 0.1;
+            }
+        }
+
+        .user-name {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        /* Navigation Actions */
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Navigation Links */
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        .nav-link-primary {
+            background: rgba(99, 102, 241, 0.1);
+            color: #e2e8f0;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .nav-link-primary:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .nav-link-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link-accent {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(99, 102, 241, 0.1));
+            color: #e2e8f0;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .nav-link-accent:hover {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(99, 102, 241, 0.2));
+            border-color: rgba(139, 92, 246, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+        }
+
+        /* Navigation Buttons */
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border: none;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+
+        .nav-btn-login {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            color: #e2e8f0;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .nav-btn-login:hover {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .nav-btn-register {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .nav-btn-register:hover {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            border-color: rgba(139, 92, 246, 0.4);
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .nav-btn-logout {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .nav-btn-logout:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: rgba(239, 68, 68, 0.4);
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Navigation Icons */
+        .nav-icon {
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .nav-text {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Navigation Divider */
+        .nav-divider {
+            width: 1px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 8px;
+        }
+
+        /* Logout Form */
+        .logout-form {
+            display: inline;
+        }
+
+        /* Authenticated vs Visitor Styles */
+        .authenticated-nav {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.98));
+        }
+
+        .visitor-nav {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.95));
+        }
+
+        /* User Profile Dropdown Menu */
+        .user-menu-wrapper {
+            position: relative;
+            margin-left: 20px;
+        }
+
+        .nav-btn-user {
+            background: none;
+            border: none;
+            padding: 8px;
+            color: #e2e8f0;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn-user:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn-user .nav-icon {
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+
+        .nav-btn-user:hover .nav-icon {
+            color: #6366f1;
+        }
+
+        .nav-btn-user.active .nav-icon {
+            transform: rotate(90deg);
+        }
+
+        .user-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            min-width: 320px;
+            max-height: 80vh;
+            overflow-y: auto;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.98));
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 99999;
+            backdrop-filter: blur(10px);
+        }
+
+        .user-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(10px);
+        }
+
+        .menu-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(99, 102, 241, 0.05);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .menu-user-avatar {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .menu-user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .menu-user-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .menu-user-email {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .menu-user-greeting {
+            font-size: 0.8rem;
+            color: #6366f1;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .menu-user-stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 8px;
+            padding: 8px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .stat-icon {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .update-profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .update-profile-btn:hover {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-icon {
+            font-size: 0.9rem;
+        }
+
+        .btn-text {
+            font-weight: 500;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 10px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            color: #e2e8f0;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .menu-item:hover::before {
+            left: 100%;
+        }
+
+        .menu-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: #ffffff;
+            transform: translateX(5px);
+        }
+
+        .menu-item-danger:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .menu-item-logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .menu-icon {
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-text {
+            font-weight: 500;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .menu-description {
+            font-size: 0.75rem;
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+        }
+
+        .logout-form {
+            display: contents;
+        }
+
+        .menu-section {
+            padding: 10px 0;
+        }
+
+        .menu-section-title {
+            padding: 8px 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .menu-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .menu-item-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            color: #e2e8f0;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-item-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            transform: translateX(5px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .custom-nav {
+                padding: 8px 0;
+            }
+
+            .logo-3d {
+                width: 32px;
+                height: 32px;
+            }
+
+            .brand-text {
+                font-size: 1.1rem;
+            }
+
+            .nav-user-info {
+                padding: 6px 12px;
+                margin-right: 12px;
+            }
+
+            .user-avatar {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
+
+            .nav-link, .nav-btn {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+
+            .nav-text {
+                font-size: 0.8rem;
+            }
+
+            .nav-actions {
+                gap: 4px;
+            }
+
+            .nav-divider {
+                height: 20px;
+                margin: 0 4px;
+            }
+
+            .user-menu {
+                min-width: 250px;
+                right: -10px;
+            }
+
+            .menu-header {
+                padding: 15px;
+            }
+
+            .menu-user-avatar {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+
+            .menu-item {
+                padding: 12px 15px;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .nav-actions {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .nav-user-info {
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 8px;
+                margin-right: 0;
+            }
+
+            .user-menu {
+                right: -20px;
+                min-width: 220px;
+            }
+
+            .menu-header {
+                padding: 12px;
+            }
+
+            .menu-item {
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="background-wrapper">
+    <div class="grid-overlay"></div>
+    <div class="light-sweep"></div>
+</div>
+
+<nav class="navbar navbar-expand-lg custom-nav {% if user.is_authenticated %}authenticated-nav{% else %}visitor-nav{% endif %}">
+    <div class="container d-flex justify-content-between align-items-center">
+        <!-- Enhanced Logo with Animation -->
+        <a href="{% url 'home' %}" class="text-decoration-none d-flex align-items-center logo-container">
+            <div class="logo-wrapper">
+                <div class="logo-3d-container">
+                    <img src="{% static 'images/logo.png' %}" class="logo-img logo-3d" alt="AI Adaptive Tutor">
+                    <div class="logo-reflection"></div>
+                </div>
+                <div class="logo-particles">
+                    <div class="particle particle-1"></div>
+                    <div class="particle particle-2"></div>
+                    <div class="particle particle-3"></div>
+                </div>
+            </div>
+            <div class="brand-text-container">
+                <span class="brand-text">AI Adaptive Tutor</span>
+                <div class="brand-glow"></div>
+            </div>
+        </a>
+
+        <!-- Navigation Items -->
+        <div class="nav-items">
+            {% if user.is_authenticated %}
+                <!-- Authenticated User Navigation -->
+                <div class="nav-user-info">
+                    <div class="user-avatar">{{ user.username|first|upper }}</div>
+                    <span class="user-name">{{ user.username }}</span>
+                </div>
+                <div class="nav-actions">
+                    <!-- User Profile Dropdown Menu -->
+                    <div class="user-menu-wrapper">
+                        <button class="nav-btn nav-btn-user" id="userMenuTrigger">
+                            <span class="nav-icon">☰</span>
+                            <span class="nav-text">Menu</span>
+                        </button>
+                        <div class="user-menu" id="userMenu">
+                            <div class="menu-header">
+                                <div class="menu-user-avatar">{{ user.username|first|upper }}</div>
+                                <div class="menu-user-info">
+                                    <div class="menu-user-name">{{ user.username }}</div>
+                                    <div class="menu-user-email">{{ user.email|default:"user@example.com" }}</div>
+                                    <div class="menu-user-greeting" id="current-time">Good Morning</div>
+                                    <div class="menu-user-stats">
+                                        <span class="stat-item">
+                                            <span class="stat-icon">📝</span>
+                                            <span class="stat-value">{{ user.uploadednote_set.count|default:0 }}</span>
+                                            <span class="stat-label">Notes</span>
+                                        </span>
+                                        <span class="stat-item">
+                                            <span class="stat-icon">🎯</span>
+                                            <span class="stat-value">{{ user.quizattempt_set.count|default:0 }}</span>
+                                            <span class="stat-label">Quizzes</span>
+                                        </span>
+                                    </div>
+                                    <a href="{% url 'user_profile' %}" class="update-profile-btn">
+                                        <span class="btn-icon">✏️</span>
+                                        <span class="btn-text">Update Profile</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="menu-divider"></div>
+                            <div class="menu-section">
+                                <div class="menu-section-title">Account</div>
+                                <a href="{% url 'user_profile' %}" class="menu-item">
+                                    <span class="menu-icon">👤</span>
+                                    <div class="menu-content">
+                                        <span class="menu-text">Edit Profile</span>
+                                        <span class="menu-description">Update your personal information</span>
+                                    </div>
+                                </a>
+                                <a href="{% url 'change_password' %}" class="menu-item">
+                                    <span class="menu-icon">🔒</span>
+                                    <div class="menu-content">
+                                        <span class="menu-text">Change Password</span>
+                                        <span class="menu-description">Update your password</span>
+                                    </div>
+                                </a>
+                                <a href="{% url 'user_preferences' %}" class="menu-item">
+                                    <span class="menu-icon">⚙️</span>
+                                    <div class="menu-content">
+                                        <span class="menu-text">Preferences</span>
+                                        <span class="menu-description">Theme and settings</span>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="menu-section">
+                                <div class="menu-section-title">Learning</div>
+                                <a href="{% url 'dashboard' %}" class="menu-item">
+                                    <span class="menu-icon">📊</span>
+                                    <div class="menu-content">
+                                        <span class="menu-text">Dashboard</span>
+                                        <span class="menu-description">Overview and progress</span>
+                                    </div>
+                                </a>
+                                <a href="{% url 'my_notes' %}" class="menu-item">
+                                    <span class="menu-icon">📝</span>
+                                    <div class="menu-content">
+                                        <span class="menu-text">My Notes</span>
+                                        <span class="menu-description">Your uploaded notes</span>
+                                    </div>
+                                </a>
+                                <a href="{% url 'upload_note' %}" class="menu-item">
+                                    <span class="menu-icon">📤</span>
+                                    <div class="menu-content">
+                                        <span class="menu-text">Upload Note</span>
+                                        <span class="menu-description">Add new study material</span>
+                                    </div>
+                                </a>
+                                <a href="{% url 'take_quiz' %}" class="menu-item">
+                                    <span class="menu-icon">🎯</span>
+                                    <div class="menu-content">
+                                        <span class="menu-text">Practice Quiz</span>
+                                        <span class="menu-description">Test your knowledge</span>
+                                    </div>
+                                </a>
+                                <a href="{% url 'performance_report' %}" class="menu-item">
+                                    <span class="menu-icon">📈</span>
+                                    <div class="menu-content">
+                                        <span class="menu-text">Performance Report</span>
+                                        <span class="menu-description">View your statistics</span>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="menu-divider"></div>
+                            <div class="menu-section">
+                                <form method="POST" action="{% url 'logout' %}" class="menu-item menu-item-logout">
+                                    {% csrf_token %}
+                                    <button type="submit" class="menu-item-btn">
+                                        <span class="menu-icon">🚪</span>
+                                        <div class="menu-content">
+                                            <span class="menu-text">Logout</span>
+                                            <span class="menu-description">Sign out of your account</span>
+                                        </div>
+                                    </button>
+                                </form>
+                                <a href="{% url 'delete_account' %}" class="menu-item menu-item-danger" onclick="confirmDeleteAccount(); return false;">
+                                    <span class="menu-icon">🗑️</span>
+                                    <div class="menu-content">
+                                        <span class="menu-text">Delete Account</span>
+                                        <span class="menu-description">Permanently remove account</span>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Visitor Navigation -->
+                <div class="nav-actions">
+                    <a href="{% url 'login' %}" class="nav-btn nav-btn-login">
+                        <span class="nav-icon">{% icon 'login' %}</span>
+                        <span class="nav-text">Login</span>
+                    </a>
+                    <a href="{% url 'register' %}" class="nav-btn nav-btn-register">
+                        <span class="nav-icon">{% icon 'user' %}</span>
+                        <span class="nav-text">Get Started</span>
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    &copy; 2026 AI Adaptive Tutor | Intelligent Learning Platform
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- User Profile Dropdown Menu JavaScript -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const userMenuTrigger = document.getElementById('userMenuTrigger');
+    const userMenu = document.getElementById('userMenu');
+    
+    // Toggle dropdown menu
+    if (userMenuTrigger && userMenu) {
+        userMenuTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            userMenu.classList.toggle('show');
+            userMenuTrigger.classList.toggle('active');
+        });
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!userMenu.contains(e.target) && !userMenuTrigger.contains(e.target)) {
+                userMenu.classList.remove('show');
+                userMenuTrigger.classList.remove('active');
+            }
+        });
+        
+        // Close menu when pressing Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                userMenu.classList.remove('show');
+                userMenuTrigger.classList.remove('active');
+            }
+        });
+    }
+    
+    // Update time-based greeting
+    updateTimeGreeting();
+    setInterval(updateTimeGreeting, 60000); // Update every minute
+});
+
+function updateTimeGreeting() {
+    const timeElement = document.getElementById('current-time');
+    if (timeElement) {
+        const hour = new Date().getHours();
+        let greeting = 'Good Evening';
+        
+        if (hour < 12) {
+            greeting = 'Good Morning';
+        } else if (hour < 17) {
+            greeting = 'Good Afternoon';
+        } else if (hour < 21) {
+            greeting = 'Good Evening';
+        } else {
+            greeting = 'Good Night';
+        }
+        
+        timeElement.textContent = greeting;
+    }
+}
+
+function confirmDeleteAccount() {
+    if (confirm(' Are you sure you want to delete your account?\n\nThis action cannot be undone and will permanently delete:\n• All your notes and documents\n• Quiz history and progress\n• Personal settings and preferences\n• Account data and statistics\n\nType "DELETE" to confirm:')) {
+        const confirmation = prompt('Please type "DELETE" to confirm account deletion:');
+        if (confirmation === 'DELETE') {
+            // Redirect to delete account endpoint
+            window.location.href = '/delete-account/';
+        } else {
+            alert(' Account deletion cancelled. Confirmation text did not match.');
+        }
+    }
+}
+
+// Add smooth scroll behavior
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    });
+});
+
+// Add loading states for menu items
+document.querySelectorAll('.menu-item').forEach(item => {
+    item.addEventListener('click', function() {
+        if (!this.classList.contains('menu-item-danger')) {
+            this.style.opacity = '0.6';
+            setTimeout(() => {
+                this.style.opacity = '1';
+            }, 300);
+        }
+    });
+});
+</script>
+</body>
+</html>        /* Special Button for AI Chatbot */
+        .btn-special {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-special:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Special Action Card */
+        .special-action {
+            border: 2px solid #10b981;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(5, 150, 105, 0.05) 100%);
+            position: relative;
+        }
+
+        .special-action::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #059669);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .special-action .action-icon {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }

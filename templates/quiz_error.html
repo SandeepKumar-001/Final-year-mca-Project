@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Quiz Generation Error{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container" style="max-width: 700px;">
+        <div class="feature-box p-5 text-center">
+            <div class="error-icon mb-4">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            
+            <h3 class="text-danger mb-3">Quiz Generation Failed</h3>
+            <p class="text-muted mb-4">We encountered an error while generating your quiz.</p>
+            
+            <div class="error-details bg-dark bg-opacity-50 p-4 rounded">
+                <h5 class="text-warning mb-3">Error Details:</h5>
+                <div class="error-info">
+                    <p><strong>Error:</strong> {{ error_message|default:"Unknown error occurred" }}</p>
+                    <p><strong>Time:</strong> {{ timestamp|default:"Just now" }}</p>
+                    <p><strong>User:</strong> {{ user.username|default:"Unknown" }}</p>
+                    <p><strong>Note ID:</strong> {{ note_id|default:"Unknown" }}</p>
+                </div>
+                
+                {% if technical_details %}
+                <div class="technical-details mt-3">
+                    <h6 class="text-info mb-2">Technical Information:</h6>
+                    <pre class="bg-dark p-3 rounded text-light"><code>{{ technical_details }}</code></pre>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="actions mt-4">
+                <a href="{% url 'take_quiz' %}" class="btn btn-secondary me-2">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Back to Quiz Selection
+                </a>
+                
+                {% if retry_allowed %}
+                <a href="{% url 'start_quiz' note_id=note_id %}" class="btn btn-primary me-2">
+                    <i class="fas fa-redo me-2"></i>
+                    Try Again
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.error-icon {
+    font-size: 4rem;
+    color: #dc3545;
+    margin-bottom: 1rem;
+}
+
+.error-details {
+    border: 1px solid #dc3545;
+    border-radius: 8px;
+}
+
+.error-info p {
+    margin-bottom: 0.5rem;
+}
+
+.technical-details {
+    background: #1e293b;
+    border: 1px solid #3498db;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,567 @@
+{% extends 'base.html' %}
+{% load custom_icons %}
+
+{% block content %}
+<div class="preferences-container">
+    <div class="preferences-header">
+        <div class="preferences-title">
+            <span class="title-icon">{% icon 'settings' %}</span>
+            <h1>User Preferences</h1>
+        </div>
+        <div class="preferences-subtitle">
+            <p>Customize your learning experience and account settings</p>
+        </div>
+    </div>
+
+    <div class="preferences-content">
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="preferences-form">
+            {% csrf_token %}
+            
+            <div class="preferences-grid">
+                <!-- Appearance Settings -->
+                <div class="preference-section">
+                    <div class="section-header">
+                        <span class="section-icon">{% icon 'palette' %}</span>
+                        <h3>Appearance</h3>
+                    </div>
+                    
+                    <div class="preference-group">
+                        <label class="preference-label">
+                            <span class="label-icon">{% icon 'theme' %}</span>
+                            Theme
+                        </label>
+                        <div class="theme-options">
+                            <label class="theme-option">
+                                <input type="radio" name="theme" value="light" 
+                                       {% if preferences.theme == 'light' %}checked{% endif %}>
+                                <span class="theme-preview theme-light">
+                                    <span class="theme-icon">{% icon 'sun' %}</span>
+                                    Light
+                                </span>
+                            </label>
+                            <label class="theme-option">
+                                <input type="radio" name="theme" value="dark" 
+                                       {% if preferences.theme == 'dark' %}checked{% endif %}>
+                                <span class="theme-preview theme-dark">
+                                    <span class="theme-icon">{% icon 'moon' %}</span>
+                                    Dark
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learning Preferences -->
+                <div class="preference-section">
+                    <div class="section-header">
+                        <span class="section-icon">{% icon 'book' %}</span>
+                        <h3>Learning</h3>
+                    </div>
+                    
+                    <div class="preference-group">
+                        <label class="preference-label">
+                            <span class="label-icon">{% icon 'audio' %}</span>
+                            Auto-play TTS
+                        </label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" name="auto_play_tts" value="on" 
+                                   {% if preferences.auto_play_tts %}checked{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </div>
+                        <p class="preference-help">Automatically play text-to-speech when opening summaries</p>
+                    </div>
+                    
+                    <div class="preference-group">
+                        <label class="preference-label">
+                            <span class="label-icon">{% icon 'speed' %}</span>
+                            Voice Speed
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" name="voice_speed" 
+                                   min="0.5" max="2.0" step="0.1" 
+                                   value="{{ preferences.voice_speed }}"
+                                   class="slider">
+                            <div class="slider-value">{{ preferences.voice_speed }}x</div>
+                        </div>
+                    </div>
+                    
+                    <div class="preference-group">
+                        <label class="preference-label">
+                            <span class="label-icon">{% icon 'pitch' %}</span>
+                            Voice Pitch
+                        </label>
+                        <div class="slider-container">
+                            <input type="range" name="voice_pitch" 
+                                   min="0.5" max="2.0" step="0.1" 
+                                   value="{{ preferences.voice_pitch }}"
+                                   class="slider">
+                            <div class="slider-value">{{ preferences.voice_pitch }}x</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notification Settings -->
+                <div class="preference-section">
+                    <div class="section-header">
+                        <span class="section-icon">{% icon 'bell' %}</span>
+                        <h3>Notifications</h3>
+                    </div>
+                    
+                    <div class="preference-group">
+                        <label class="preference-label">
+                            <span class="label-icon">{% icon 'notification' %}</span>
+                            Email Notifications
+                        </label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" name="notifications" value="enabled" 
+                                   {% if preferences.notifications %}checked{% endif %}>
+                            <span class="toggle-slider"></span>
+                        </div>
+                        <p class="preference-help">Receive email updates about your learning progress</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span class="btn-icon">{% icon 'save' %}</span>
+                    Save Preferences
+                </button>
+                <a href="{% url 'user_profile' %}" class="btn btn-secondary">
+                    <span class="btn-icon">{% icon 'arrow-left' %}</span>
+                    Back to Profile
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.preferences-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    min-height: 100vh;
+}
+
+.preferences-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.preferences-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.title-icon {
+    font-size: 2.5rem;
+    color: #6366f1;
+}
+
+.preferences-title h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+}
+
+.preferences-subtitle p {
+    font-size: 1.1rem;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.preferences-content {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 40px;
+    backdrop-filter: blur(10px);
+}
+
+.messages-container {
+    margin-bottom: 30px;
+}
+
+.alert {
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: none;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.alert-error {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.btn-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.btn-close:hover {
+    opacity: 1;
+}
+
+.preferences-form {
+    width: 100%;
+}
+
+.preferences-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.preference-section {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 25px;
+    transition: all 0.3s ease;
+}
+
+.preference-section:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(99, 102, 241, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.1);
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.section-icon {
+    font-size: 1.5rem;
+    color: #6366f1;
+}
+
+.section-header h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+}
+
+.preference-group {
+    margin-bottom: 25px;
+}
+
+.preference-group:last-child {
+    margin-bottom: 0;
+}
+
+.preference-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #e2e8f0;
+    margin-bottom: 12px;
+}
+
+.label-icon {
+    font-size: 1rem;
+    color: #6366f1;
+}
+
+.theme-options {
+    display: flex;
+    gap: 15px;
+}
+
+.theme-option {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.theme-option input[type="radio"] {
+    display: none;
+}
+
+.theme-preview {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+}
+
+.theme-option input[type="radio"]:checked + .theme-preview {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.1);
+    color: #ffffff;
+}
+
+.theme-light {
+    color: #e2e8f0;
+}
+
+.theme-dark {
+    color: #94a3b8;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 30px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.1);
+    transition: 0.4s;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 4px;
+    bottom: 4px;
+    background-color: #64748b;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background-color: #6366f1;
+    border-color: #6366f1;
+}
+
+.toggle-switch input:checked + .toggle-slider:before {
+    transform: translateX(30px);
+    background-color: #ffffff;
+}
+
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.slider {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #6366f1;
+    cursor: pointer;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #6366f1;
+    cursor: pointer;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.slider-value {
+    min-width: 50px;
+    text-align: center;
+    font-weight: 600;
+    color: #6366f1;
+    font-size: 0.9rem;
+}
+
+.preference-help {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-top: 8px;
+    margin-bottom: 0;
+    line-height: 1.4;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    padding-top: 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(99, 102, 241, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.1);
+}
+
+.btn-icon {
+    font-size: 1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .preferences-container {
+        padding: 20px 15px;
+    }
+    
+    .preferences-content {
+        padding: 25px;
+    }
+    
+    .preferences-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .btn {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .preferences-title h1 {
+        font-size: 2rem;
+    }
+    
+    .section-header h3 {
+        font-size: 1.1rem;
+    }
+    
+    .theme-options {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .slider-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    
+    .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+    }
+}
+</style>
+{% endblock %}

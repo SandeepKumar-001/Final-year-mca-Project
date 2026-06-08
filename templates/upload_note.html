@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="auth-box">
+                    <h2 class="text-center mb-4">Upload PDF Notes</h2>
+                    <p class="text-center mb-5" style="color: #94a3b8;">
+                        Upload your PDF study materials and generate intelligent summaries using Ollama AI for better learning
+                    </p>
+
+                    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                        {% csrf_token %}
+                        
+                        <!-- Title Field -->
+                        <div class="form-group mb-4">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                📝 Title
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger mt-2">
+                                    {{ form.title.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- PDF File Field -->
+                        <div class="form-group mb-4">
+                            <label for="{{ form.pdf_file.id_for_label }}" class="form-label">
+                                📄 PDF File
+                            </label>
+                            <div class="file-input-wrapper">
+                                {{ form.pdf_file }}
+                                <div class="file-input-label" id="fileLabel">
+                                    ☁️ Choose PDF file
+                                </div>
+                            </div>
+                            {% if form.pdf_file.errors %}
+                                <div class="text-danger mt-2">
+                                    {{ form.pdf_file.errors }}
+                                </div>
+                            {% endif %}
+                            <small class="text-muted">Maximum file size: 20MB. Ollama AI processing for intelligent summaries. Large files optimized for speed.</small>
+                        </div>
+
+                        <!-- Summary Type Field -->
+                        <div class="form-group mb-4">
+                            <label for="{{ form.summary_type.id_for_label }}" class="form-label">
+                                📋 Summary Type
+                            </label>
+                            {{ form.summary_type }}
+                            {% if form.summary_type.errors %}
+                                <div class="text-danger mt-2">
+                                    {{ form.summary_type.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="auth-btn" id="submitBtn">
+                            <span id="btnText">🚀 Upload & Ollama Summary</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #cbd5e1;
+    font-weight: 500;
+}
+
+.file-input-wrapper {
+    position: relative;
+    overflow: hidden;
+}
+
+.file-input-wrapper input[type="file"] {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.file-input-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border: 2px dashed rgba(99, 102, 241, 0.5);
+    border-radius: 12px;
+    background: rgba(99, 102, 241, 0.05);
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.file-input-label:hover {
+    border-color: rgba(99, 102, 241, 0.8);
+    background: rgba(99, 102, 241, 0.1);
+}
+
+.file-input-wrapper input[type="file"]:focus + .file-input-label {
+    border-color: #6366f1;
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+}
+
+#uploadForm {
+    animation: fadeUp 0.8s ease;
+}
+
+.text-danger {
+    color: #ef4444;
+    font-size: 0.9rem;
+}
+
+.text-muted {
+    color: #64748b;
+    font-size: 0.85rem;
+    margin-top: 5px;
+    display: block;
+}
+
+/* Loading state */
+.loading .auth-btn {
+    background: linear-gradient(45deg, #64748b, #475569);
+    pointer-events: none;
+}
+
+.loading .auth-btn span {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.querySelector('input[type="file"]');
+    const fileLabel = document.getElementById('fileLabel');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const form = document.getElementById('uploadForm');
+
+    // Handle file selection
+    fileInput.addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name;
+        if (fileName) {
+            fileLabel.innerHTML = `📄 ${fileName}`;
+            fileLabel.style.borderColor = '#06b6d4';
+            fileLabel.style.background = 'rgba(6, 182, 212, 0.1)';
+        } else {
+            fileLabel.innerHTML = '☁️ Choose PDF file';
+            fileLabel.style.borderColor = 'rgba(99, 102, 241, 0.5)';
+            fileLabel.style.background = 'rgba(99, 102, 241, 0.05)';
+        }
+    });
+
+    // Handle form submission
+    form.addEventListener('submit', function(e) {
+        submitBtn.classList.add('loading');
+        btnText.textContent = '⏳ Uploading...';
+        
+        // Reset loading state after 60 seconds (fallback)
+        setTimeout(() => {
+            submitBtn.classList.remove('loading');
+            btnText.textContent = '📤 Upload Notes (Taking longer than expected...)';
+        }, 60000);
+    });
+});
+</script>
+
+{% endblock %}

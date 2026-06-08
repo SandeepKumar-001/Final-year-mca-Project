@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Debug Chatbot{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>🔧 Debug Chatbot</h1>
+    
+    <div class="alert alert-info">
+        <h5>Debug Information:</h5>
+        <p>1. Open browser console (F12)</p>
+        <p>2. Try clicking buttons below</p>
+        <p>3. Check for JavaScript errors</p>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <h5>Basic Test Buttons</h5>
+            <button onclick="testAlert()" class="btn btn-primary me-2">Test Alert</button>
+            <button onclick="testConsole()" class="btn btn-success me-2">Test Console</button>
+            <button onclick="testInput()" class="btn btn-warning me-2">Test Input</button>
+            <button onclick="testSuggestion()" class="btn btn-info">Test Suggestion</button>
+        </div>
+    </div>
+    
+    <div class="card mt-3">
+        <div class="card-body">
+            <h5>Input Test</h5>
+            <input type="text" id="testInput" class="form-control" placeholder="Type here...">
+            <button onclick="sendTestMessage()" class="btn btn-primary mt-2">Send Message</button>
+            <div id="output" class="mt-3 p-3 bg-light"></div>
+        </div>
+    </div>
+    
+    <div class="card mt-3">
+        <div class="card-body">
+            <h5>CSRF Token Test</h5>
+            <p>CSRF Token: <code id="csrfToken"></code></p>
+            <button onclick="testCSRF()" class="btn btn-secondary">Test CSRF</button>
+        </div>
+    </div>
+</div>
+
+{% csrf_token %}
+
+<script>
+console.log('DEBUG: Script loading...');
+
+function testAlert() {
+    console.log('DEBUG: testAlert called');
+    alert('JavaScript is working!');
+}
+
+function testConsole() {
+    console.log('DEBUG: testConsole called');
+    const output = document.getElementById('output');
+    output.innerHTML = 'Console test successful at ' + new Date().toLocaleTimeString();
+}
+
+function testInput() {
+    console.log('DEBUG: testInput called');
+    const input = document.getElementById('testInput');
+    if (input) {
+        input.value = 'Test message from button';
+        input.focus();
+        console.log('DEBUG: Input value set to:', input.value);
+    } else {
+        console.error('DEBUG: Input not found');
+    }
+}
+
+function testSuggestion() {
+    console.log('DEBUG: testSuggestion called');
+    const input = document.getElementById('testInput');
+    if (input) {
+        input.value = 'Help me understand Python programming basics';
+        sendTestMessage();
+    } else {
+        console.error('DEBUG: Input not found for suggestion');
+    }
+}
+
+function sendTestMessage() {
+    console.log('DEBUG: sendTestMessage called');
+    const input = document.getElementById('testInput');
+    const message = input.value.trim();
+    
+    if (!message) {
+        console.log('DEBUG: No message to send');
+        return;
+    }
+    
+    console.log('DEBUG: Sending message:', message);
+    
+    const output = document.getElementById('output');
+    output.innerHTML = 'Sending: ' + message + '...';
+    
+    fetch('/api/chatbot/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => {
+        console.log('DEBUG: API response status:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('DEBUG: API response data:', data);
+        output.innerHTML = 'Response: ' + (data.response || data.error || 'No response');
+    })
+    .catch(error => {
+        console.error('DEBUG: API error:', error);
+        output.innerHTML = 'Error: ' + error.message;
+    });
+}
+
+function getCSRFToken() {
+    // Try to get from hidden input
+    const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]');
+    if (csrfToken) {
+        console.log('DEBUG: CSRF token from input:', csrfToken.value);
+        return csrfToken.value;
+    }
+    
+    // Try to get from cookie
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+        const [name, value] = cookie.trim().split('=');
+        if (name === 'csrftoken') {
+            console.log('DEBUG: CSRF token from cookie:', value);
+            return value;
+        }
+    }
+    
+    console.error('DEBUG: No CSRF token found');
+    return null;
+}
+
+function testCSRF() {
+    const token = getCSRFToken();
+    const tokenDisplay = document.getElementById('csrfToken');
+    tokenDisplay.textContent = token || 'Not found';
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DEBUG: DOM loaded');
+    testCSRF();
+    
+    // Test input event listener
+    const input = document.getElementById('testInput');
+    if (input) {
+        input.addEventListener('input', function() {
+            console.log('DEBUG: Input changed:', this.value);
+        });
+        console.log('DEBUG: Input event listener added');
+    } else {
+        console.error('DEBUG: Could not find input element');
+    }
+});
+
+console.log('DEBUG: Script loaded successfully');
+</script>
+{% endblock %}
